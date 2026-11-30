@@ -158,8 +158,6 @@ for (let row = 0; row < 8; row++) {
     document.getElementById(`${[row]}${[col]}`).addEventListener('click', () => {
       const flips = flipsFor(row, col, player)
       if (flips.length === 0) {
-        changeTurns()
-        whosTurn()
         return
       }
 
