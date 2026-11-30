@@ -144,6 +144,16 @@ const hasMove = (who) => {
   return false
 }
 
+// tag the squares the current player can play, so CSS can light them up on hover
+const markValidMoves = () => {
+  for (let row = 0; row < 8; row++) {
+    for (let col = 0; col < 8; col++) {
+      const isValid = flipsFor(row, col, player).length > 0
+      document.getElementById(`${row}${col}`).classList.toggle('valid', isValid)
+    }
+  }
+}
+
 let gameOver = false
 let isGameOver = () => {
   if (!hasMove('black') && !hasMove('white')) {
@@ -158,6 +168,7 @@ let isGameOver = () => {
   }
 }
 isGameOver()
+markValidMoves()
 
 const resetGame = () => {
   board = startingBoard.map((row) => {
@@ -167,6 +178,7 @@ const resetGame = () => {
   placePieces()
   updateScore()
   whosTurn()
+  markValidMoves()
 }
 document.querySelector('.reset').addEventListener('click', resetGame)
 
@@ -194,6 +206,7 @@ const playMove = (row, col) => {
   updateScore()
   drawScoreBoard()
   whosTurn(skipped)
+  markValidMoves()
   // let the browser draw the last move before the game-over alert freezes the page
   requestAnimationFrame(() => {
     setTimeout(isGameOver)

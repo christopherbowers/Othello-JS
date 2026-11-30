@@ -62,17 +62,11 @@ h2 {
  */
 }
 
-.square:hover { 
-  cursor: pointer;
-/*   background-color: rgb(0, 128, 0, 0.5); */
-}
-
-
 .disabled:hover { background-color: rgb(0, 128, 0); }
 
-.valid:hover { 
+.valid:hover {
   cursor: pointer;
-  background-color: rgb(0, 128, 0, 0.5);
+  background-color: rgb(0, 170, 0);
 }
 
 .black, .white {
