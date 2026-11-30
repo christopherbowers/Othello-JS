@@ -154,10 +154,8 @@ const markValidMoves = () => {
   }
 }
 
-let gameOver = false
 let isGameOver = () => {
   if (!hasMove('black') && !hasMove('white')) {
-    gameOver = true
     if (blackScore === whiteScore)
       alert('Game Over! It\'s a Tie!') ? "" : location.reload(); {}
     if (blackScore > whiteScore) {
