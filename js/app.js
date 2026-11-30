@@ -160,18 +160,20 @@ const markValidMoves = () => {
   }
 }
 
-let isGameOver = () => {
-  if (!hasMove('black') && !hasMove('white')) {
-    if (blackScore === whiteScore)
-      alert('Game Over! It\'s a Tie!') ? "" : location.reload(); {}
-    if (blackScore > whiteScore) {
-      alert('Game Over! Black Wins ' + blackScore + ' to ' + whiteScore) ? "" : location.reload();
-    }
-    if (blackScore < whiteScore)
-      alert('Game Over! White Wins ' + whiteScore + ' to ' + blackScore) ? "" : location.reload();
+const checkGameOver = () => {
+  if (hasMove('black') || hasMove('white')) {
+    return
   }
+  let message = 'Game Over! It’s a Tie!'
+  if (blackScore > whiteScore) {
+    message = 'Game Over! Black Wins ' + blackScore + ' to ' + whiteScore
+  }
+  if (blackScore < whiteScore) {
+    message = 'Game Over! White Wins ' + whiteScore + ' to ' + blackScore
+  }
+  document.querySelector('.whos-turn').innerHTML = message
 }
-isGameOver()
+checkGameOver()
 markValidMoves()
 
 const resetGame = () => {
@@ -211,10 +213,7 @@ const playMove = (row, col) => {
   drawScoreBoard()
   whosTurn(skipped)
   markValidMoves()
-  // let the browser draw the last move before the game-over alert freezes the page
-  requestAnimationFrame(() => {
-    setTimeout(isGameOver)
-  })
+  checkGameOver()
 }
 
 // one listener for the whole board: find which square was clicked, even if the click landed on a piece
