@@ -69,11 +69,13 @@ const changeTurns = () => {
 ///////////// Render HTML for game board ///////////////
 
 const createBoard = () => {
+  let squares = ''
   for (let row = 0; row < 8; row++) {
     for (let col = 0; col < 8; col++) {
-      document.querySelector('.board').innerHTML += `<div id="${[row]}${[col]}" class="square" data-row="${row}" data-col="${col}"></div>`;
+      squares += `<div id="${row}${col}" class="square" data-row="${row}" data-col="${col}"></div>`
     }
   }
+  document.querySelector('.board').innerHTML = squares
 }
 createBoard();
 
