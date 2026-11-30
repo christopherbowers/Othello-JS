@@ -87,8 +87,6 @@ h2 {
     background: radial-gradient(#fff, #aaa)
 }
 
-.whos-turn {text-transform: capitalize;}
-
 .score-board span {
   padding: 0 10px;
 }

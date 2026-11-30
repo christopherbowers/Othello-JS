@@ -48,10 +48,14 @@ const updateScore = () => {
 }
 
 
+const capitalize = (word) => {
+  return word[0].toUpperCase() + word.slice(1)
+}
+
 const whosTurn = (skipped) => {
-  let message = player + "’s Turn"
+  let message = capitalize(player) + "’s Turn"
   if (skipped) {
-    message = skipped + ' has no moves. ' + message
+    message = capitalize(skipped) + ' has no moves. ' + message
   }
   document.querySelector('.whos-turn').innerHTML = message
 }
