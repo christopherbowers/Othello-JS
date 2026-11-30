@@ -8,6 +8,9 @@ let board = [
   ['', '', '', '', '', '', '', ''],
   ['', '', '', '', '', '', '', '']
 ];
+const startingBoard = board.map((row) => {
+  return [...row]
+})
 
 let player = 'black'
 let blackScore = 2
@@ -81,7 +84,9 @@ const placePieces = () => {
   for (let row = 0; row < 8; row++) {
     for (let col = 0; col < 8; col++) {
       let position = board[row][col]
-      if (position === '') {} else {
+      if (position === '') {
+        document.getElementById(`${[row]}${[col]}`).innerHTML = ''
+      } else {
         if (position === 'black') {
           document.getElementById(`${[row]}${[col]}`).innerHTML = '<div class="black"></div>';
         }
@@ -153,6 +158,17 @@ let isGameOver = () => {
   }
 }
 isGameOver()
+
+const resetGame = () => {
+  board = startingBoard.map((row) => {
+    return [...row]
+  })
+  player = 'black'
+  placePieces()
+  updateScore()
+  whosTurn()
+}
+document.querySelector('.reset').addEventListener('click', resetGame)
 
 //////// Game Play Loop ////////////
 
