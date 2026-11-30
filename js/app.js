@@ -96,8 +96,11 @@ placePieces();
 
 
 
-// left, above, right, below
-const directions = [[0, -1], [-1, 0], [0, 1], [1, 0]]
+// [row step, column step]: the four straight lines, then the four diagonals
+const directions = [
+  [0, -1], [-1, 0], [0, 1], [1, 0],
+  [-1, -1], [-1, 1], [1, -1], [1, 1]
+]
 
 const onBoard = (row, col) => {
   return row >= 0 && row < 8 && col >= 0 && col < 8
