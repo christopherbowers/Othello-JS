@@ -22,7 +22,7 @@ let whiteScoreContainer = document.createElement('span')
 const drawScoreBoard = () => {
   document.querySelector('.score-board').appendChild(blackScoreContainer)
   document.querySelector('.score-board').appendChild(whiteScoreContainer)
-  blackScoreContainer.innerHTML = 'Blacks: ' + blackScore
+  blackScoreContainer.innerHTML = 'Black: ' + blackScore
   whiteScoreContainer.innerHTML = 'White: ' + whiteScore
 }
 drawScoreBoard()
@@ -43,7 +43,7 @@ const updateScore = () => {
   }
   blackScore = blacks
   whiteScore = whites
-  blackScoreContainer.innerHTML = 'Blacks: ' + blacks
+  blackScoreContainer.innerHTML = 'Black: ' + blacks
   whiteScoreContainer.innerHTML = 'White: ' + whites
 }
 
