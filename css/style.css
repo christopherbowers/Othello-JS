@@ -1,5 +1,6 @@
 :root {
-  --square-size: 50px
+  /* 50px squares, smaller when the screen is too narrow for 8 of them plus the board's borders and gaps */
+  --square-size: min(50px, calc((100vw - 64px) / 8));
 }
 * { box-sizing: border-box;}
 
@@ -99,7 +100,8 @@ footer {
 
 .container {
   margin: 0 auto;
-  width: 500px;
+  width: 100%;
+  max-width: 500px;
 /*   padding: 120px 12px 50px; */
 }
 
