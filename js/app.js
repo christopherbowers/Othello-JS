@@ -71,7 +71,7 @@ const changeTurns = () => {
 const createBoard = () => {
   for (let row = 0; row < 8; row++) {
     for (let col = 0; col < 8; col++) {
-      document.querySelector('.board').innerHTML += `<div id="${[row]}${[col]}" class="square"></div>`;
+      document.querySelector('.board').innerHTML += `<div id="${[row]}${[col]}" class="square" data-row="${row}" data-col="${col}"></div>`;
     }
   }
 }
@@ -170,37 +170,41 @@ const resetGame = () => {
 }
 document.querySelector('.reset').addEventListener('click', resetGame)
 
-//////// Game Play Loop ////////////
+//////// Game Play ////////////
 
-for (let row = 0; row < 8; row++) {
-  for (let col = 0; col < 8; col++) {
-    document.getElementById(`${[row]}${[col]}`).addEventListener('click', () => {
-      const flips = flipsFor(row, col, player)
-      if (flips.length === 0) {
-        return
-      }
+const playMove = (row, col) => {
+  const flips = flipsFor(row, col, player)
+  if (flips.length === 0) {
+    return
+  }
 
-      board[row][col] = player
-      flips.forEach(([r, c]) => {
-        board[r][c] = player
-      })
-      placePieces()
+  board[row][col] = player
+  flips.forEach(([r, c]) => {
+    board[r][c] = player
+  })
+  placePieces()
 
-      changeTurns()
-      let skipped = ''
-      if (!hasMove(player) && hasMove(opponent(player))) {
-        skipped = player
-        changeTurns()
-      }
+  changeTurns()
+  let skipped = ''
+  if (!hasMove(player) && hasMove(opponent(player))) {
+    skipped = player
+    changeTurns()
+  }
 
-      updateScore()
-      drawScoreBoard()
-      whosTurn(skipped)
-      // let the browser draw the last move before the game-over alert freezes the page
-      requestAnimationFrame(() => {
-        setTimeout(isGameOver)
-      })
+  updateScore()
+  drawScoreBoard()
+  whosTurn(skipped)
+  // let the browser draw the last move before the game-over alert freezes the page
+  requestAnimationFrame(() => {
+    setTimeout(isGameOver)
+  })
+}
 
-    }) // close event listener
-  } // close col for loop
-} // Close row for loop
+// one listener for the whole board: find which square was clicked, even if the click landed on a piece
+document.querySelector('.board').addEventListener('click', (event) => {
+  const square = event.target.closest('.square')
+  if (!square) {
+    return
+  }
+  playMove(Number(square.dataset.row), Number(square.dataset.col))
+})
