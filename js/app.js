@@ -12,8 +12,6 @@ let board = [
 let player = 'black'
 let blackScore = 2
 let whiteScore = 2
-let placedPiece = false
-let cantPlacePiece = 0
 
 let blackScoreContainer = document.createElement('span')
 let whiteScoreContainer = document.createElement('span')
@@ -47,22 +45,22 @@ const updateScore = () => {
 }
 
 
-const whosTurn = () => {
-  document.querySelector('.whos-turn').innerHTML = player + "’s Turn"
+const whosTurn = (skipped) => {
+  let message = player + "’s Turn"
+  if (skipped) {
+    message = skipped + ' has no moves. ' + message
+  }
+  document.querySelector('.whos-turn').innerHTML = message
 }
 whosTurn();
 
+const opponent = (who) => {
+  return who === 'black' ? 'white' : 'black'
+}
+
 //// Switch between black's and white's turns ///
 const changeTurns = () => {
-  if (player === 'black') {
-    player = 'white';
-    //     canPlacePiece = 0
-    placedPiece = false
-  } else if (player === 'white') {
-    player = 'black';
-    //     canPlacePiece = 0
-    placedPiece = false
-  }
+  player = opponent(player)
 }
 
 ///////////// Render HTML for game board ///////////////
@@ -86,11 +84,9 @@ const placePieces = () => {
       if (position === '') {} else {
         if (position === 'black') {
           document.getElementById(`${[row]}${[col]}`).innerHTML = '<div class="black"></div>';
-          placedPiece = true
         }
         if (position === 'white') {
           document.getElementById(`${[row]}${[col]}`).innerHTML = '<div class="white"></div>';
-          placedPiece = true
         }
       }
     }
@@ -100,83 +96,49 @@ placePieces();
 
 
 
-const checkLeft = (row, col) => {
-  let validTiles = 0
-  for (let i = col - 1; i > 0; i--) {
-    let currentTile = board[row][i]
-    if (currentTile !== '' && currentTile !== player && i - 1 >= 0) {
-      validTiles++
-    }
-    if (validTiles !== 0 && board[row][col - 1 - validTiles] === player) {
-      board[row][col] = player;
-      for (let i = col - 1; i > col - 1 - validTiles; i--) {
-        board[row][i] = player
-      }
-      placePieces();
-      return;
-    }
-  }
+// left, above, right, below
+const directions = [[0, -1], [-1, 0], [0, 1], [1, 0]]
+
+const onBoard = (row, col) => {
+  return row >= 0 && row < 8 && col >= 0 && col < 8
 }
 
-const checkRight = (row, col) => {
-  let validTiles = 0
-  for (let i = col + 1; i < board[row].length; i++) {
-    let currentTile = board[row][i]
-    if (currentTile !== '' && currentTile !== player && i + 1 < 7) {
-      validTiles++
+// The opponent discs a move at (row, col) would flip; empty if the move isn't allowed
+const flipsFor = (row, col, who) => {
+  if (board[row][col] !== '') {
+    return []
+  }
+  let flips = []
+  for (const [rowStep, colStep] of directions) {
+    let line = []
+    let r = row + rowStep
+    let c = col + colStep
+    while (onBoard(r, c) && board[r][c] === opponent(who)) {
+      line.push([r, c])
+      r += rowStep
+      c += colStep
     }
-    if (validTiles !== 0 && board[row][col + 1 + validTiles] === player) {
-      board[row][col] = player;
-      for (let i = col + 1; i < col + 1 + validTiles; i++) {
-        board[row][i] = player;
-      }
-
-      placePieces();
-      return;
+    if (line.length > 0 && onBoard(r, c) && board[r][c] === who) {
+      flips = flips.concat(line)
     }
   }
+  return flips
 }
 
-const checkAbove = (row, col) => {
-  let validTiles = 0
-  for (let i = row - 1; i > 0; i--) {
-    let currentTile = board[i][col]
-    if (currentTile !== '' && currentTile !== player && i - 1 >= 0) {
-      validTiles++
-    }
-    if (validTiles !== 0 && board[row - 1 - validTiles][col] === player) {
-      board[row][col] = player;
-      for (let i = row - 1; i > row - 1 - validTiles; i--) {
-        board[i][col] = player
+const hasMove = (who) => {
+  for (let row = 0; row < 8; row++) {
+    for (let col = 0; col < 8; col++) {
+      if (flipsFor(row, col, who).length > 0) {
+        return true
       }
-
-      placePieces();
-      return;
     }
   }
-}
-
-const checkBelow = (row, col) => {
-  let validTiles = 0
-  for (let i = row + 1; i < board[col].length; i++) {
-    let currentTile = board[i][col]
-    if (currentTile !== '' && currentTile !== player && i + 1 < 7) {
-      validTiles++
-    }
-    if (validTiles !== 0 && board[row + 1 + validTiles][col] === player) {
-      board[row][col] = player;
-      for (let i = row + 1; i < row + 1 + validTiles; i++) {
-        board[i][col] = player;
-      }
-      placePieces();
-      return;
-    }
-  }
+  return false
 }
 
 let gameOver = false
 let isGameOver = () => {
-  if (cantPlacePiece === 2) {
+  if (!hasMove('black') && !hasMove('white')) {
     gameOver = true
     if (blackScore === whiteScore)
       alert('Game Over! It\'s a Tie!') ? "" : location.reload(); {}
@@ -194,22 +156,33 @@ isGameOver()
 for (let row = 0; row < 8; row++) {
   for (let col = 0; col < 8; col++) {
     document.getElementById(`${[row]}${[col]}`).addEventListener('click', () => {
-      checkLeft(row, col)
-      checkAbove(row, col)
-      checkRight(row, col)
-      checkBelow(row, col)
+      const flips = flipsFor(row, col, player)
+      if (flips.length === 0) {
+        changeTurns()
+        whosTurn()
+        return
+      }
 
-      if (placedPiece) {
+      board[row][col] = player
+      flips.forEach(([r, c]) => {
+        board[r][c] = player
+      })
+      placePieces()
+
+      changeTurns()
+      let skipped = ''
+      if (!hasMove(player) && hasMove(opponent(player))) {
+        skipped = player
         changeTurns()
-      } else {
-        changeTurns()
-        cantPlacePiece++
       }
 
       updateScore()
       drawScoreBoard()
-      isGameOver()
-      whosTurn()
+      whosTurn(skipped)
+      // let the browser draw the last move before the game-over alert freezes the page
+      requestAnimationFrame(() => {
+        setTimeout(isGameOver)
+      })
 
     }) // close event listener
   } // close col for loop
